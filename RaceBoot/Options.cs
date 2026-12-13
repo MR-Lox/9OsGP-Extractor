@@ -35,7 +35,7 @@ namespace RaceBoot
         public static float FfbStrength = 0.7f, FfbCentering = 0.6f, FfbEffects = 0.6f;
         // ENHANCED force feedback (FfbEnhanced.cs): off = the forces above as they are
         public static bool FfbEnhanced, FfbDebug;
-        public static float FfbAlign = 1f, FfbDrift = 1f, FfbBuzz = 1f, FfbHits = 1f, FfbScrape = 1f, FfbCentre = 0.4f;
+        public static float FfbAlign = 1f, FfbDrift = 1f, FfbBuzz = 1f, FfbHits = 1f, FfbScrape = 1f, FfbCentre = 0.4f, FfbSand = 1f, FfbCobbles = 1f;
         public static int DriftStyle = 0;      // 0 = Origine, 1 = Ridge Racer, 2 = OutRun 2, 3 = Daytona 2 / Scud Race
         public static HashSet<string> HudHidden = new HashSet<string> { "Minimap" };
         public static bool HudShown(string key) => !HudHidden.Contains(key);
@@ -104,6 +104,8 @@ namespace RaceBoot
                     case "FfbHits": FfbHits = Mathf.Clamp(fl, 0f, 2f); break;
                     case "FfbScrape": FfbScrape = Mathf.Clamp(fl, 0f, 2f); break;
                     case "FfbCentre": FfbCentre = Mathf.Clamp(fl, 0f, 2f); break;
+                    case "FfbSand": FfbSand = Mathf.Clamp(fl, 0f, 2f); break;
+                    case "FfbCobbles": FfbCobbles = Mathf.Clamp(fl, 0f, 2f); break;
                     case "WheelDevice": Wheel.Device = v; break;
                     case "WheelSteerAxis": Wheel.SteerAxis = n; break;
                     case "WheelSteerCenter": Wheel.SteerCenter = fl; break;
@@ -145,7 +147,7 @@ namespace RaceBoot
                     "VolMaster=" + F(VolMaster), "VolMusic=" + F(VolMusic), "VolEngine=" + F(VolEngine), "VolFx=" + F(VolFx), "Soundtrack=" + Soundtrack, "RaceCam=" + Arcade.PoseString(), "FfbInvert=" + (FfbInvert ? 1 : 0), "FfbStrength=" + F(FfbStrength),
                     "FfbCentering=" + F(FfbCentering), "FfbEffects=" + F(FfbEffects),
                     "FfbEnhanced=" + (FfbEnhanced ? 1 : 0), "FfbAlign=" + F(FfbAlign), "FfbDrift=" + F(FfbDrift), "FfbBuzz=" + F(FfbBuzz),
-                    "FfbHits=" + F(FfbHits), "FfbScrape=" + F(FfbScrape), "FfbCentre=" + F(FfbCentre), "FfbDebug=" + (FfbDebug ? 1 : 0),
+                    "FfbHits=" + F(FfbHits), "FfbScrape=" + F(FfbScrape), "FfbCentre=" + F(FfbCentre), "FfbSand=" + F(FfbSand), "FfbCobbles=" + F(FfbCobbles), "FfbDebug=" + (FfbDebug ? 1 : 0),
                     "WheelDevice=" + Wheel.Device, "WheelSteerAxis=" + Wheel.SteerAxis, "WheelSteerCenter=" + F(Wheel.SteerCenter),
                     "WheelSteerInvert=" + (Wheel.SteerInvert ? 1 : 0), "WheelSteerSens=" + F(Wheel.SteerSens),
                     "WheelAccelAxis=" + Wheel.AccelAxis, "WheelAccelRest=" + F(Wheel.AccelRest), "WheelAccelFull=" + F(Wheel.AccelFull),

@@ -263,7 +263,9 @@ namespace RaceBoot
 
         static void SetConstant(IntPtr fx, int magnitude)
         {
-            if (fx == IntPtr.Zero || Math.Abs(magnitude - lastConstant) < 50) return;
+            // long: lastConstant starts at int.MinValue, and 0 - int.MinValue overflowed (Math.Abs threw and the wheel
+            // was closed for 5 s whenever the first force after opening it was exactly 0, as when standing still)
+            if (fx == IntPtr.Zero || Math.Abs((long)magnitude - lastConstant) < 50) return;
             lastConstant = magnitude;
             Marshal.WriteInt32(typeParams, 0, Mathf.Clamp(magnitude, -10000, 10000));
             var e = Effect(4);
