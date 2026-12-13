@@ -25,13 +25,46 @@ namespace RaceBoot
         public static bool Configured => !string.IsNullOrEmpty(Device) && SteerAxis >= 0;
 
         static bool hooked;
-        static float reapplyAt = -1f;
+        static float reapplyAt = -1f, liveCheckAt;
+        static int liveId = -1;
 
+        // Some wheels (Fanatec) show up as two joysticks with the same name, one of them dead (it never moves).
+        // The one seen moving is used, else the one seen before, else the first.
         public static Joystick? Find()
         {
             if (!ReInput.isReady || string.IsNullOrEmpty(Device)) return null;
-            return ReInput.controllers.Joysticks.FirstOrDefault(j => j.hardwareName == Device)
-                ?? ReInput.controllers.Joysticks.FirstOrDefault(j => j.name == Device);
+            Joystick? first = null, remembered = null;
+            foreach (var name in new[] { true, false })
+                foreach (var j in ReInput.controllers.Joysticks)
+                {
+                    if (j == null || (name ? j.hardwareName : j.name) != Device) continue;
+                    if (Live(j)) { liveId = j.id; return j; }
+                    if (j.id == liveId) remembered = j;
+                    if (first == null) first = j;
+                }
+            return remembered ?? first;
+        }
+
+        static bool Live(Joystick j)
+        {
+            for (int a = 0; a < j.axisCount; a++)
+                if (Mathf.Abs(j.GetAxisRaw(a)) > 0.05f || j.GetAxisRawLastTimeActive(a) > 0.0) return true;
+            for (int b = 0; b < j.buttonCount; b++)
+                if (j.GetButton(b)) return true;
+            return false;
+        }
+
+        // Twice a second: player 1 lost the live wheel (the game's 2-player assignment gives the first joystick
+        // with the name, possibly the dead half, to player 1 when it runs).
+        static bool LostWheel()
+        {
+            if (!Configured || Time.unscaledTime < liveCheckAt) return false;
+            liveCheckAt = Time.unscaledTime + 0.5f;
+            var j = Find();
+            var p0 = ReInput.players.GetPlayer(0);
+            if (j == null || p0 == null || p0.controllers.ContainsController(j)) return false;
+            Debug.Log("[RaceBoot] player 1 lost " + j.hardwareName + " #" + j.id + ", re-applying the wheel map");
+            return true;
         }
 
         public static void Update()
@@ -46,6 +79,7 @@ namespace RaceBoot
             }
             // Applied with a small delay so it runs after Rewired / the user data store loaded their own maps.
             if (reapplyAt > 0 && Time.unscaledTime >= reapplyAt) { reapplyAt = -1f; Apply(); }
+            else if (LostWheel()) Apply();
         }
 
         public static bool ViewPressed() { var j = Find(); return j != null && ViewButton >= 0 && ViewButton < j.buttonCount && j.GetButtonDown(ViewButton); }
@@ -60,7 +94,10 @@ namespace RaceBoot
             if (j == null) return;
             var player = ReInput.players.GetPlayer(0);
             if (player == null) return;
-            if (!player.controllers.ContainsController(j)) player.controllers.AddController(j, false);
+            // Taken from another player if the game gave it to one; the dead half of the same wheel is dropped.
+            if (!player.controllers.ContainsController(j)) player.controllers.AddController(j, true);
+            foreach (var other in player.controllers.Joysticks.ToList())
+                if (other != j && other.hardwareName == j.hardwareName) player.controllers.RemoveController(other);
 
             // The wheel belongs to player 1 only (the game also listens to "start" on player 2, so a wheel
             // auto-assigned there paused the race with its buttons).
@@ -234,6 +271,7 @@ namespace RaceBoot
             Settings.FfbEffects = SliderRow(L.T("Glisse et chocs"), Settings.FfbEffects, 0f, 1f, label, s);
             bool inv = Settings.FfbInvert;
             if (ToggleRow(L.T("Inverser le sens des forces"), ref inv, label, button, on, s)) Settings.FfbInvert = inv;
+            FfbEnhanced.Draw(s, header, label, small, button, on);
             GUILayout.Label(L.T("État : ") + Ffb.Status, small);
         }
 
@@ -358,7 +396,7 @@ namespace RaceBoot
             return v;
         }
 
-        static bool ToggleRow(string name, ref bool v, GUIStyle label, GUIStyle button, GUIStyle on, float s)
+        internal static bool ToggleRow(string name, ref bool v, GUIStyle label, GUIStyle button, GUIStyle on, float s)
         {
             bool old = v;
             GUILayout.BeginHorizontal();
