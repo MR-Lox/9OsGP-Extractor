@@ -71,6 +71,7 @@ namespace RaceBoot
             if (paused) force = 0f;
             if (Settings.FfbInvert) force = -force;
             int magnitude = (int)(Mathf.Clamp(force, -1f, 1f) * 10000 * k);
+            FfbEnhanced.Apply(car, paused, k, ref springCoef, ref damperCoef, ref magnitude);
 
             try
             {

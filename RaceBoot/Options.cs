@@ -33,6 +33,9 @@ namespace RaceBoot
         public static float VolMaster = 1f, VolMusic = 1f, VolEngine = 1f, VolFx = 1f;
         public static string Soundtrack = GameAudio.Original;
         public static float FfbStrength = 0.7f, FfbCentering = 0.6f, FfbEffects = 0.6f;
+        // ENHANCED force feedback (FfbEnhanced.cs): off = the forces above as they are
+        public static bool FfbEnhanced, FfbDebug;
+        public static float FfbAlign = 1f, FfbDrift = 1f, FfbBuzz = 1f, FfbHits = 1f, FfbScrape = 1f, FfbCentre = 0.4f;
         public static int DriftStyle = 0;      // 0 = Origine, 1 = Ridge Racer, 2 = OutRun 2, 3 = Daytona 2 / Scud Race
         public static HashSet<string> HudHidden = new HashSet<string> { "Minimap" };
         public static bool HudShown(string key) => !HudHidden.Contains(key);
@@ -93,6 +96,14 @@ namespace RaceBoot
                     case "FfbStrength": FfbStrength = Mathf.Clamp01(fl); break;
                     case "FfbCentering": FfbCentering = Mathf.Clamp01(fl); break;
                     case "FfbEffects": FfbEffects = Mathf.Clamp01(fl); break;
+                    case "FfbEnhanced": FfbEnhanced = b; break;
+                    case "FfbDebug": FfbDebug = b; break;
+                    case "FfbAlign": FfbAlign = Mathf.Clamp(fl, 0f, 2f); break;
+                    case "FfbDrift": FfbDrift = Mathf.Clamp(fl, 0f, 2f); break;
+                    case "FfbBuzz": FfbBuzz = Mathf.Clamp(fl, 0f, 2f); break;
+                    case "FfbHits": FfbHits = Mathf.Clamp(fl, 0f, 2f); break;
+                    case "FfbScrape": FfbScrape = Mathf.Clamp(fl, 0f, 2f); break;
+                    case "FfbCentre": FfbCentre = Mathf.Clamp(fl, 0f, 2f); break;
                     case "WheelDevice": Wheel.Device = v; break;
                     case "WheelSteerAxis": Wheel.SteerAxis = n; break;
                     case "WheelSteerCenter": Wheel.SteerCenter = fl; break;
@@ -133,6 +144,8 @@ namespace RaceBoot
                     "Ffb=" + (Ffb ? 1 : 0), "Replay=" + (ReplayEnabled ? 1 : 0), "Intro=" + (IntroEnabled ? 1 : 0),
                     "VolMaster=" + F(VolMaster), "VolMusic=" + F(VolMusic), "VolEngine=" + F(VolEngine), "VolFx=" + F(VolFx), "Soundtrack=" + Soundtrack, "RaceCam=" + Arcade.PoseString(), "FfbInvert=" + (FfbInvert ? 1 : 0), "FfbStrength=" + F(FfbStrength),
                     "FfbCentering=" + F(FfbCentering), "FfbEffects=" + F(FfbEffects),
+                    "FfbEnhanced=" + (FfbEnhanced ? 1 : 0), "FfbAlign=" + F(FfbAlign), "FfbDrift=" + F(FfbDrift), "FfbBuzz=" + F(FfbBuzz),
+                    "FfbHits=" + F(FfbHits), "FfbScrape=" + F(FfbScrape), "FfbCentre=" + F(FfbCentre), "FfbDebug=" + (FfbDebug ? 1 : 0),
                     "WheelDevice=" + Wheel.Device, "WheelSteerAxis=" + Wheel.SteerAxis, "WheelSteerCenter=" + F(Wheel.SteerCenter),
                     "WheelSteerInvert=" + (Wheel.SteerInvert ? 1 : 0), "WheelSteerSens=" + F(Wheel.SteerSens),
                     "WheelAccelAxis=" + Wheel.AccelAxis, "WheelAccelRest=" + F(Wheel.AccelRest), "WheelAccelFull=" + F(Wheel.AccelFull),
